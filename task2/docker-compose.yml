@@ -1,0 +1,41 @@
+x-app: &app
+  environment: &env
+    RABBIT_HOST: rabbitmq
+    TZ: Europe/Moscow
+  depends_on:
+    rabbitmq: { condition: service_healthy }
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # management UI (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  trading:
+    <<: *app
+    build: ./trading
+
+  accounting:
+    <<: *app
+    build: ./department
+    environment: { <<: *env, DEPARTMENT: accounting }
+
+  oil-depot:
+    <<: *app
+    build: ./department
+    environment: { <<: *env, DEPARTMENT: oil_depot }
+
+  analytics:
+    <<: *app
+    build: ./department
+    environment: { <<: *env, DEPARTMENT: analytics }
+
+  dlq-monitor:
+    <<: *app
+    build: ./dlq_monitor
