@@ -1,0 +1,59 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Склад запчастей",
+    "version": "1.0.0",
+    "description": "Внешний сервис склада. Составлен по слайду с контрактом из задания практики 3."
+  },
+  "paths": {
+    "/v1/parts/{sku}/availability": {
+      "get": {
+        "summary": "Проверка наличия запчасти",
+        "description": "Читает свободный остаток. Запчасти не резервируются.",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "description": "Артикул",
+            "schema": { "type": "string", "example": "P-42" }
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "required": true,
+            "description": "Нужное количество",
+            "schema": { "type": "integer", "minimum": 1, "example": 3 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Артикул известен. available=true — запчастей достаточно, available=false — не хватает",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Availability" },
+                "example": { "sku": "P-42", "quantity": 3, "available": true }
+              }
+            }
+          },
+          "400": { "description": "Некорректный запрос" },
+          "404": { "description": "Неизвестный артикул" },
+          "503": { "description": "Склад временно недоступен" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Availability": {
+        "type": "object",
+        "required": ["sku", "quantity", "available"],
+        "properties": {
+          "sku": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "available": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
